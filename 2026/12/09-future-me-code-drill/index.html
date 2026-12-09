@@ -30,7 +30,7 @@ button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--
 .deck{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;padding:16px;margin:0 0 12px;min-height:72px}
 .deck b{display:block;font-size:19px}.deck span{color:var(--mute);font-size:15px}
 .ring{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 14px Inter;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--line) 0)}
-.ring i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--bg);font-style:normal}
+.ring i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--bg);font-style:normal;font-size:11px;letter-spacing:-.02em}
 </style>
 <div class="wrap" id="app"></div>
 
@@ -111,6 +111,7 @@ SAY("Walk through PortraitCropper in 4 steps.",["Load + apply orientation","Bigg
 
 {id:"2b",t:"2b · Postmark",s:"The biggest one. Do it at lunch.",cards:[
 L("The big picture","Seal screen opens → find location → get town name → get weather → show \"London · 7°C · rain\".","// Logic/PostmarkServices.swift\n// SealView.swift → fetchPostmark()"),
+L("Why there's a timer","GPS can be slow indoors and the weather request can hang on bad internet. Without a limit, the user could be stuck on \"Stamping your postcard…\" forever. So the app gives up after 10 seconds and shows the date only."),
 L("A race with a 10-second timer","Two tasks run at once: [location then weather] and [wait 10s]. Whichever finishes first wins. The other is cancelled.","let result = await group.next() ?? .timeout\ngroup.cancelAll()","Promise.race([getPostmark(), timeout(10000)])"),
 Q("How does the 10-second limit work?",["The real task races a 10s timer, first one wins","URLSession waits 10s","iOS stops it"],0,"It's like Promise.race in JS."),
 L("Asking for location","Apple answers through callbacks. A continuation turns that into something you can await.","manager.requestWhenInUseAuthorization()\n// answer arrives in a callback"),
