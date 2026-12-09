@@ -1,0 +1,14 @@
+{
+  "name": "future-me-code-drill",
+  "tags": [
+    "swift",
+    "ios",
+    "learning",
+    "quiz",
+    "vanilla"
+  ],
+  "template": "vanilla",
+  "language": "javascript",
+  "description": "CO6071 Future Me code drill: learn cards with real Swift code, instant-feedback questions and say-it-out-loud prompts for the Video 2 walkthrough (PortraitCropper, postmark API flow, camera refactor, arrivalLabel), plus Swift vs Kotlin basics",
+  "status": "live"
+}

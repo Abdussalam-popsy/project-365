@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Future Me code drill</title>
+<meta name="claude:search" content="A phone-friendly study drill for explaining an iOS app's Swift code in a video walkthrough. Each section has a short explainer with real code, multiple-choice questions with instant right or wrong feedback, and say-it-out-loud prompt cards. Similar to flashcards or an exam revision quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, focused revision tool, encouraging not cute
+   IDEA: a pocket deck of index cards for a code walkthrough
+   PICTURE: the live question card is the picture, top of the screen
+   COLOUR and TYPE: Future Me blue on white, orange date-stamp accent; Inter + JetBrains Mono
+   LAYOUT: tabs row, learn card, questions stack, speak cards; single column, max 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1220);--card:light-dark(#f3f7ff,#151d2e);--ink:light-dark(#0b0b0f,#eaf1ff);--mute:light-dark(#5b6478,#9aa6bf);--blue:#2b8cf3;--org:#f08a24;--ok:light-dark(#127a45,#4ad18a);--bad:light-dark(#c0362c,#ff7b70);--line:light-dark(#dbe5f5,#26324a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 64px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:22px 0 8px}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.08;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 10px;scroll-snap-type:x mandatory;position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs button{flex:none;scroll-snap-align:start;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 14px;font:600 15px Inter,sans-serif;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs small{opacity:.8;font-weight:400;margin-left:4px}
+button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+</style>
+<div class="wrap">
+<header>
+<h1>Future Me code drill</h1>
+<p class="sub">Learn it, answer it, say it out loud. Progress is saved on this device.</p>
+</header>
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+
+<style>
+.learn{background:var(--card);border-radius:18px;padding:18px;margin:8px 0 18px;border:1px solid var(--line)}
+.learn h2{font-size:22px;margin:0 0 4px;line-height:1.2}
+.file{color:var(--org);font:600 13px "JetBrains Mono",monospace;margin:0 0 10px}
+.learn p{margin:8px 0}
+.learn ul{margin:8px 0;padding-left:20px}
+pre{overflow-x:auto;background:light-dark(#0f1726,#070b14);color:#e6eefc;border-radius:12px;padding:12px;font-size:13px;line-height:1.5;margin:10px 0}
+.note{font-size:14px;color:var(--mute);border-left:3px solid var(--org);padding-left:10px}
+</style>
+<section id="learn" class="learn" aria-live="polite"></section>
+
+<style>
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:6px 0 10px}
+.qhead h3{margin:0;font-size:20px}
+.score{font-weight:700;color:var(--blue);white-space:nowrap}
+.q{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.q p.t{margin:0 0 10px;font-weight:600}
+.q p.t code{font-size:14px;background:var(--card);padding:1px 5px;border-radius:5px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;margin:6px 0;font:15px/1.4 Inter,sans-serif;min-height:44px;cursor:pointer}
+.opt.right{border-color:var(--ok);background:light-dark(#e7f7ee,#0f2a1d)}
+.opt.wrong{border-color:var(--bad);background:light-dark(#fdeceb,#2d1412)}
+.opt:disabled{cursor:default}
+.fb{margin:8px 0 0;font-size:15px}
+.fb b.ok{color:var(--ok)}.fb b.no{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 22px}
+.btn{border:0;background:var(--blue);color:#fff;border-radius:999px;padding:11px 18px;font:600 15px Inter,sans-serif;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+</style>
+<section id="quiz"></section>
+
+<style>
+.say h3{font-size:20px;margin:10px 0 4px}
+.say>p{color:var(--mute);margin:0 0 10px;font-size:15px}
+.card{border:1.5px dashed var(--org);border-radius:16px;padding:14px;margin:0 0 10px}
+.card p{margin:0;font-weight:600}
+.card ul{margin:10px 0 0;padding-left:20px;display:none}
+.card.open ul{display:block}
+.card button{margin-top:10px}
+</style>
+<section id="say" class="say"></section>
+</div>
+
+<script>
+{
+const S=[
+{id:"basics",t:"Swift basics",file:"Swift for a JS/React dev",
+learn:`<p>Most of your code uses a handful of ideas you already know from JavaScript and React. Learn these first and every file gets easier to read.</p>
+<ul><li><code>Type?</code> is an optional: the value or <code>nil</code>, like <code>T | null</code>.</li>
+<li><code>guard let x = y else { return nil }</code> is an early return: <code>if (!y) return null</code>.</li>
+<li><code>??</code> gives a fallback when something is nil, like JS <code>??</code>.</li>
+<li><code>async</code>/<code>await</code> work like JS. <code>try await</code> means the call can also throw an error.</li>
+<li><code>withCheckedContinuation</code> wraps an old callback API so you can <code>await</code> it, like <code>new Promise(resolve =&gt; ...)</code>.</li>
+<li><code>protocol</code> is a TypeScript <code>interface</code>. <code>@Observable</code> / <code>@State</code> are like <code>useState</code>.</li>
+<li><code>@MainActor</code> means "run on the main (UI) thread".</li></ul>`,
+code:`guard let url = components?.url else {
+    return nil
+}
+let croppedData = PortraitCropper.crop(data, context: context) ?? data`,
+qs:[
+{q:"What does <code>guard let url = components?.url else { return nil }</code> do?",o:["Crashes if the URL is missing","Unwraps the URL, and returns nil early if it's missing","Waits until a URL is available","Creates a default URL"],a:1,e:"guard is an early exit. If components or its url is nil, the function returns nil straight away. Otherwise url is a normal, non-optional value below."},
+{q:"A property declared as <code>placeName: String?</code> means…",o:["It is always a string","It may be a string or nil","It is a list of strings","It is a private string"],a:1,e:"The ? makes it an optional. Your postmark code uses this because geocoding can fail."},
+{q:"What's the JavaScript equivalent of <code>withCheckedContinuation</code>?",o:["setTimeout","Array.map","new Promise(resolve => …) wrapping a callback","JSON.parse"],a:2,e:"It lets you await an API that reports back through a callback or delegate, by calling resume once when the answer arrives."},
+{q:"In <code>PortraitCropper.crop(data, context: context) ?? data</code>, when is the original <code>data</code> used?",o:["Always","When crop returns nil","When the photo is portrait","Never, it's a typo"],a:1,e:"?? supplies the fallback when the left side is nil. If cropping fails you keep the original photo instead of losing it."},
+{q:"A <code>protocol</code> in Swift is most like…",o:["A React component","A TypeScript interface","A database table","A CSS class"],a:1,e:"It describes what something can do without saying how. That's why WeatherService and CaptureService can be swapped for mocks."},
+{q:"What does <code>@MainActor</code> on a class tell Swift?",o:["Run its code on the main (UI) thread","Make it the app's entry point","Run it in the background","Make it a singleton"],a:0,e:"UI and some Apple APIs (like CLLocationManager here) must be used from the main thread. @MainActor guarantees that."}],
+say:[{p:"Explain optionals and guard to someone who only knows JavaScript.",pts:["Optional = value or nil, like T | null","guard let unwraps it or exits early","Lets the app fail softly instead of crashing"]}]},
+
+{id:"2d",t:"2d arrivalLabel",file:"Logic/ArrivalLabel.swift + 4 tests",
+learn:`<p><b>The story:</b> on the phone the vault said "Arrives in 0 days" and "Arrives in 1 days". You had the AI write a small function outside the view so it could be tested, then checked it.</p>
+<ul><li>It compares the <b>start of today</b> with the <b>start of the delivery day</b>, so it counts calendar days, not 24-hour blocks.</li>
+<li>0 days: "Arrives today". 1: "Arrives tomorrow". Otherwise "Arrives in N days".</li>
+<li><code>max(…, 0)</code> stops negative numbers if the date has passed.</li>
+<li><code>now: Date = .now</code> means tests can pass a fixed "now".</li>
+<li><b>Verification:</b> 4 tests, including 23:00 tonight to 01:00 tomorrow, which is only 2 hours but must say "tomorrow". Then checked in the vault on the device.</li></ul>`,
+code:`func arrivalLabel(for deliverAt: Date, now: Date = .now) -> String {
+    let calendar = Calendar.current
+    let startOfNow = calendar.startOfDay(for: now)
+    let startOfDelivery = calendar.startOfDay(for: deliverAt)
+    let dayCount = max(
+        calendar.dateComponents([.day], from: startOfNow, to: startOfDelivery).day ?? 0,
+        0
+    )
+    if dayCount == 0 { return "Arrives today" }
+    if dayCount == 1 { return "Arrives tomorrow" }
+    return "Arrives in \\(dayCount) days"
+}`,
+qs:[
+{q:"Why does it use <code>startOfDay</code> on both dates?",o:["To make it faster","To count calendar days instead of 24-hour periods","Because Date can't be compared otherwise","To convert to UTC"],a:1,e:"From 23:00 to 01:00 is 2 hours, but it's a different calendar day. Comparing midnights counts days the way a person does."},
+{q:"Now is 23:00, delivery is 01:00 tomorrow. What does it return?",o:["Arrives today","Arrives in 0 days","Arrives tomorrow","Arrives in 1 days"],a:2,e:"The day count between the two midnights is 1, so it's 'Arrives tomorrow'. One of your tests checks exactly this."},
+{q:"What is <code>max(…, 0)</code> protecting against?",o:["Very large numbers","Negative day counts if the date is in the past","Leap years","Time zones"],a:1,e:"If deliverAt has already passed the count would be negative. max clamps it to 0."},
+{q:"Why is <code>now</code> a parameter with a default of <code>.now</code>?",o:["So tests can pass a fixed time and get predictable results","Because Swift requires it","To support time zones","To make the UI update every second"],a:0,e:"In the app it uses the real time. In tests you pass a known 'now', so the result is the same every run."},
+{q:"Why put this in the Logic folder instead of inside VaultView?",o:["Views can't contain functions","It's a pure function that can be unit tested on its own","It runs faster there","Xcode requires it"],a:1,e:"Logic that sits outside the UI can be tested with Swift Testing without building any screens."},
+{q:"How did you verify the AI's version was correct?",o:["Trusted it because it compiled","4 tests including the midnight edge case, then checked the vault on the phone","Asked the AI if it was right","Didn't need to"],a:1,e:"This is your 2d answer: you defined the edge cases, the tests prove them, and you confirmed it on the real device."}],
+say:[{p:"Tell the 2d story in under 60 seconds.",pts:["Bug spotted on device: '0 days', '1 days'","AI wrote a pure function in Logic","Counts calendar days via startOfDay","Tests: today, tomorrow, 182 days, 23:00→01:00","Checked on device, didn't accept it blindly"]}]},
+
+{id:"2a",t:"2a PortraitCropper",file:"Camera/PortraitCropper.swift",
+learn:`<p>Takes a photo straight from the camera (3:4, sometimes with "rotate me" metadata) and returns an upright 9:16 JPEG matching what the preview showed.</p>
+<ul><li><b>1. Load with orientation:</b> <code>.applyOrientationProperty: true</code> applies the EXIF rotation first. This fixed the sideways-photo bug.</li>
+<li><b>2. Biggest 9:16 that fits:</b> <code>cropWidth = min(width, height × 9/16)</code>, <code>cropHeight = min(height, width ÷ 9/16)</code>.</li>
+<li><b>3. Centre it:</b> x = (width − cropWidth) / 2, same for y.</li>
+<li><b>4. Render and save:</b> <code>createCGImage</code>, then JPEG at quality 0.8.</li>
+<li>Pure function (data in, data out), returns nil instead of crashing, reuses a shared <code>CIContext</code> because creating one is expensive. Unit tested.</li></ul>`,
+code:`guard let image = CIImage(data: data,
+        options: [.applyOrientationProperty: true]) else { return nil }
+let extent = image.extent.integral
+let targetAspect: CGFloat = 9 / 16
+let cropWidth = min(extent.width, extent.height * targetAspect)
+let cropHeight = min(extent.height, extent.width / targetAspect)
+let cropRect = CGRect(
+    x: extent.minX + (extent.width - cropWidth) / 2,
+    y: extent.minY + (extent.height - cropHeight) / 2,
+    width: cropWidth, height: cropHeight).integral`,
+qs:[
+{q:"Why is <code>.applyOrientationProperty: true</code> needed?",o:["It makes the JPEG smaller","It applies the photo's EXIF rotation so pixels are upright before cropping","It adds the film filter","It converts to 9:16"],a:1,e:"Without it, an upright photo could be stored rotated, and you'd crop the wrong axis. This was the real sideways-photo bug."},
+{q:"A portrait photo is 3024 wide × 4032 tall. What is cropWidth?",o:["3024","2268","4032","1701"],a:1,e:"min(3024, 4032 × 9/16) = min(3024, 2268) = 2268. The height stays 4032, so the sides are trimmed."},
+{q:"For that photo, what is the crop's x offset?",o:["0","378","756","1134"],a:1,e:"(3024 − 2268) / 2 = 378. Equal amounts are cut from the left and right, so the crop is centred."},
+{q:"What happens if the image data can't be decoded?",o:["The app crashes","It returns nil and the caller keeps the original photo","It returns a blank image","It retries forever"],a:1,e:"guard returns nil, and PhotoCaptureProcessor uses ?? data to fall back to the uncropped photo."},
+{q:"Why does it accept a <code>CIContext</code> as a parameter?",o:["Because Core Image requires a new one each time","Creating a context is expensive, so the camera pipeline shares one","To choose the filter","To set the JPEG quality"],a:1,e:"A CIContext sets up rendering resources. Reusing one across captures is faster."},
+{q:"Why is being a 'pure function' useful here?",o:["It uses less memory","It can be unit tested with a sample image, no camera needed","It runs on the GPU","It's required by SwiftUI"],a:1,e:"Your test portraitCropperProducesNineBySixteenImage feeds it a 3:4 image and checks the output is 9:16."}],
+say:[{p:"Walk through PortraitCropper in four steps.",pts:["Load + apply orientation","Biggest 9:16 with min()","Centre with (source − crop) / 2","Render, JPEG 0.8","Pure, nil-safe, tested, shared context"]}]},
+
+{id:"2b",t:"2b Postmark",file:"Logic/PostmarkServices.swift + SealView.swift",
+learn:`<p>When the seal screen appears, the app finds where you are, turns it into a town name, asks a free weather API for the weather there, and stamps all three on the postcard.</p>
+<ul><li><b>The race:</b> <code>fetchPostmark</code> runs a task group with two tasks: [location then weather] vs [10-second timer]. First to finish wins, the other is cancelled.</li>
+<li><b>Location:</b> <code>requestLocation()</code> wraps Apple's delegate callbacks in a continuation. Permission arrives in <code>locationManagerDidChangeAuthorization</code>: allowed means <code>requestLocation()</code>, denied means resume with nil. <code>finishLocation</code> resumes exactly once.</li>
+<li><b>Town:</b> <code>CLGeocoder().reverseGeocodeLocation</code>, then <code>placemark?.locality</code>. If that fails but coordinates exist, the postmark says "Somewhere".</li>
+<li><b>Weather:</b> <code>URLComponents</code> builds the Open-Meteo URL, <code>URLSession</code> fetches it (10s timeout), status must be 200, <code>JSONDecoder</code> + <code>CodingKeys</code> map <code>temperature_2m</code>. Any error means nil, never a crash.</li>
+<li><b>Send:</b> <code>sealPostcard</code> reuses the values already fetched, saves with SwiftData, schedules the notification.</li>
+<li><b>Why Open-Meteo:</b> free, no API key, can't incur charges. Archive.org link in the pro forma.</li></ul>`,
+code:`// SealView.fetchPostmark: two tasks race, first result wins
+group.addTask { /* location, then weather */ }
+group.addTask {
+    try? await Task.sleep(nanoseconds: 10_000_000_000)
+    return .timeout
+}
+let result = await group.next() ?? .timeout
+group.cancelAll()
+
+// OpenMeteoResponse: map the API's names to Swift names
+enum CodingKeys: String, CodingKey {
+    case temperature2M = "temperature_2m"
+    case weatherCode = "weather_code"
+}`,
+qs:[
+{q:"How does <code>fetchPostmark</code> enforce the 10-second limit?",o:["URLSession timeout only","A task group races the location+weather task against a 10s sleep, takes the first result and cancels the rest","It checks the clock in a loop","The OS stops it"],a:1,e:"group.next() returns whichever task finishes first, then cancelAll() stops the other one."},
+{q:"Why does <code>finishLocation</code> set the continuation to nil after resuming?",o:["To free memory only","A continuation must be resumed exactly once; resuming twice would crash","To restart location","To clear the cache"],a:1,e:"Success, failure, timeout or cancel could all try to finish. Setting it to nil means only the first one resumes."},
+{q:"After the user taps Allow, what triggers the actual location request?",o:["The geocoder","locationManagerDidChangeAuthorization calls manager.requestLocation()","SealView's onAppear","The weather service"],a:1,e:"Permission answers arrive in that delegate callback. Waiting for it fixed the earlier bug where the prompt was skipped."},
+{q:"Why is accuracy set to <code>kCLLocationAccuracyKilometer</code>?",o:["It's the only option","The postmark only needs the town, so it's faster and saves battery","It's more accurate","Open-Meteo requires it"],a:1,e:"Precise GPS isn't needed to print 'London'."},
+{q:"Where does the town name come from?",o:["Open-Meteo","CLGeocoder reverse geocoding, placemark?.locality","The device settings","The IP address"],a:1,e:"Reverse geocoding turns coordinates into an address. locality is the town or city."},
+{q:"What does the <code>CodingKeys</code> enum do?",o:["Encrypts the response","Maps the API's JSON names like temperature_2m to Swift property names","Sets the HTTP headers","Picks the weather icon"],a:1,e:"Swift names can't match the API's snake_case directly, so CodingKeys tells the decoder which JSON key fills which property."},
+{q:"The API responds with status 500. What does the weather service return?",o:["It throws and the app crashes","nil, and the postcard still seals with no weather line","The last known weather","A default 0°C"],a:1,e:"The guard on statusCode == 200 returns nil. Every failure returns nil so sealing is never blocked."},
+{q:"What does the postmark show if location permission is denied?",o:["An error screen","The date only, plus 'Location is off' with a Turn on button, and sending still works","London by default","Nothing, sending is blocked"],a:1,e:"Your robustness rule: a missing capability never stops you sealing a postcard."},
+{q:"When the user taps Send, is location fetched again?",o:["Yes, always","No, it reuses the values already shown in the preview","Only if the weather failed","Only on Wi-Fi"],a:1,e:"sealPostcard uses the stored postmark, so what you saw is exactly what gets saved, with no second wait."},
+{q:"Why did you choose Open-Meteo?",o:["It's the most accurate","Free, no API key, so it can't incur charges (a brief requirement)","Apple requires it","It includes maps"],a:1,e:"The brief says external APIs must be free or unable to incur charges, and you must include an archive.org link to the docs."}],
+say:[{p:"Explain the full postmark flow, start to finish.",pts:["Seal screen appears → loadPostmark once","Task group: [location → weather] vs 10s timer","Continuation wraps delegate callbacks, resumes once","Permission callback → requestLocation","Geocode → locality, or 'Somewhere'","URLComponents → URLSession → 200 → Decodable + CodingKeys","nil not crash; reused on Send"]},{p:"What would you demo live for 2b?",pts:["Simulator location set to London → postmark shows London + weather","Deny location → date only, still sends","Airplane mode → no weather line, still sends"]}]},
+
+{id:"2c",t:"2c Refactor",file:"Before aa5f15c → CameraCaptureController + PhotoCaptureProcessor + CameraModel",
+learn:`<p><b>Before (commit aa5f15c):</b> one big CameraView did everything.</p>
+<ul><li><b>Polling:</b> after the shutter, it checked <code>capturedPhotos.count</code> every 50ms, up to 24 times (about 1.2s). On a slow phone: "Something went wrong", then the photo appeared anyway with no flash.</li>
+<li><b>Silent errors:</b> a failed capture just returned.</li>
+<li><b>Two copies of the photos:</b> <code>controller.capturedPhotos</code> and <code>draft.shots</code>, synced by hand in five places.</li>
+<li><b>Filter on the main thread:</b> stutter right when the flash should play.</li>
+<li><b>Shared mutable state:</b> the delegate's look/date overwritten every capture.</li></ul>
+<p><b>After:</b> <code>capturePhoto(look:date:) async throws -&gt; Data</code> using a continuation. A new <code>PhotoCaptureProcessor</code> per capture (stored by <code>settings.uniqueID</code>), cropping and filtering on a background queue, errors thrown, <code>draft.shots</code> the single source of truth. Then split into <code>CaptureService</code> protocol, <code>CameraModel</code>, a mock, and tests.</p>
+<p class="note">AI use (say it): an AI review found the problems; you prompted the Xcode AI in three commits and verified with tests, device runs, both cameras, and the Simulator no-camera state.</p>`,
+code:`func capturePhoto(look: FilmLook, date: Date) async throws -> Data {
+    try await withCheckedThrowingContinuation { continuation in
+        sessionQueue.async { [weak self] in
+            let settings = AVCapturePhotoSettings()
+            let processor = PhotoCaptureProcessor(look: look, date: date,
+                    context: imageContext) { result in
+                self?.processors.removeValue(forKey: settings.uniqueID)
+                continuation.resume(with: result)
+            }
+            processors[settings.uniqueID] = processor
+            photoOutput.capturePhoto(with: settings, delegate: processor)
+        }
+    }
+}`,
+qs:[
+{q:"In the old version, how did the view know a photo had arrived?",o:["A callback","It polled capturedPhotos.count every 50ms, up to 24 times","A notification","It waited 5 seconds"],a:1,e:"That's about 1.2 seconds. If processing took longer, the view gave up even though the photo was still coming."},
+{q:"What did a user on a slow phone see with the old code?",o:["A crash","'Something went wrong', then the photo got added anyway with no flash","Nothing at all","Two copies of every photo"],a:1,e:"The timeout fired before the slow crop and filter finished, so the UI and the data disagreed."},
+{q:"What does the new <code>capturePhoto</code> return?",o:["Void, and updates an array","async throws -> Data: the finished photo, or an error","A Bool","A UIImage via a callback"],a:1,e:"The caller just writes try await capturePhoto(...) and gets the photo directly. No polling."},
+{q:"Why create a new PhotoCaptureProcessor for every capture?",o:["Apple requires it","Each one carries its own look and date, so there's no shared state being overwritten","It's faster","To save memory"],a:1,e:"It's stored in processors[settings.uniqueID] so it stays alive until AVFoundation calls back, then it's removed."},
+{q:"Why do cropping and filtering run on <code>processingQueue</code>?",o:["Core Image only works there","To keep heavy work off the main thread so the flash and UI stay smooth","To encrypt photos","For the notification"],a:1,e:"Only the final result is delivered back on the main actor."},
+{q:"After the refactor, where do the captured photos live?",o:["controller.capturedPhotos","draft.shots only: one source of truth","Both, synced","UserDefaults"],a:1,e:"The controller hands back Data and no longer stores photos, so they can't get out of sync."},
+{q:"Why add a CaptureService protocol and a MockCaptureService?",o:["For App Store rules","So CameraModel can be tested and previewed without a real camera","To support Android","For speed"],a:1,e:"Tests use the mock to check: max 4 shots, Done after 1, retake once, failure keeps earlier shots, order preserved."},
+{q:"How should you describe AI's role in this refactor?",o:["Don't mention it","An AI review found the problems, the Xcode AI made the changes over three commits, and you verified with tests and device runs","AI wrote it and you didn't check","You did it all without AI"],a:1,e:"The brief asks you to identify where AI was used significantly in the refactor. Be specific and honest."}],
+say:[{p:"Explain the before and after in about 90 seconds.",pts:["Before aa5f15c: polling 50ms × 24, silent errors","Two photo arrays, filter on main, shared delegate state","After: async throws + continuation","Processor per capture by uniqueID, background queue","draft.shots single source of truth","Protocol + model + mock + tests","AI review → Xcode AI → you verified"]}]},
+
+{id:"kotlin",t:"Swift vs Kotlin",file:"General background only (Part 1)",
+learn:`<p class="note">This is general language background, the kind you'd get from the docs. Your essay must analyse <b>your own</b> FuelAround code, in your own words.</p>
+<ul><li><b>Optionals vs nullable types:</b> Swift <code>String?</code> with <code>if let</code>, <code>guard let</code>, <code>??</code>, force unwrap <code>!</code>. Kotlin <code>String?</code> with <code>?.</code>, <code>?:</code> (Elvis), <code>let</code>, force <code>!!</code>, and smart casts after a null check.</li>
+<li><b>Structs, classes, data classes:</b> a Swift <code>struct</code> is a value type (copied on assignment); a <code>class</code> is a reference type (shared). A Kotlin <code>data class</code> generates <code>equals</code>, <code>hashCode</code>, <code>toString</code> and <code>copy()</code>, but it's still a reference type.</li>
+<li><b>Closures vs lambdas:</b> Swift trailing closures and <code>$0</code>; Kotlin trailing lambdas and <code>it</code>.</li>
+<li><b>Serialisation:</b> Swift <code>Codable</code> + <code>CodingKeys</code>; Kotlin <code>@Serializable</code> + <code>@SerialName</code> (kotlinx.serialization).</li></ul>`,
+code:`// Swift
+let price: Double? = station.price
+let shown = price ?? 0.0
+
+// Kotlin
+val price: Double? = station.price
+val shown = price ?: 0.0`,
+qs:[
+{q:"Kotlin's equivalent of Swift's <code>??</code> is…",o:["?.","?: (the Elvis operator)","!!","as?"],a:1,e:"Both give a fallback value when the left side is null/nil."},
+{q:"What is a Kotlin 'smart cast'?",o:["Casting with as","After a null check, the compiler treats the variable as non-null automatically","A cast that never fails","A cast to a data class"],a:1,e:"Swift gets a similar effect with if let / guard let, which create a new non-optional name."},
+{q:"Assigning a Swift <code>struct</code> to a new variable…",o:["Shares the same instance","Copies it (value type)","Makes it nil","Converts it to a class"],a:1,e:"Changing the copy doesn't affect the original. Classes are shared references."},
+{q:"What does a Kotlin <code>data class</code> generate for you?",o:["A database table","equals, hashCode, toString and copy()","A UI view","JSON parsing"],a:1,e:"It's still a reference type, unlike a Swift struct."},
+{q:"Force unwrapping is written as…",o:["Swift ? and Kotlin ?.","Swift ! and Kotlin !!","Swift ?? and Kotlin ?:","Swift let and Kotlin val"],a:1,e:"Both crash if the value is actually nil/null. A good point for evaluating safety in your essay."},
+{q:"In a Kotlin lambda with one parameter, the implicit name is…",o:["$0","self","it","this"],a:2,e:"Swift's shorthand for the first closure argument is $0."}],
+say:[{p:"For each of your two features, can you answer a, b, c, d?",pts:["a. What is the feature?","b. Where is it in YOUR FuelAround apps (file/class)?","c. Strengths and limits of each language's approach in that context","d. A snippet from both apps"]}]}
+];
+
+const KEY="fm-drill-v1";
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+let cur=S.find(s=>"#"+s.id===location.hash)||S[0];
+
+function score(s){const a=st[s.id]||{};let r=0,n=0;s.qs.forEach((q,i)=>{if(a[i]!==undefined){n++;if(a[i]===q.a)r++}});return{r,n}}
+function tabs(){$("tabs").innerHTML=S.map(s=>{const k=score(s);return `<button role="tab" aria-selected="${s===cur}" data-id="${s.id}">${s.t}<small>${k.r}/${s.qs.length}</small></button>`}).join("")}
+function render(){
+  tabs();
+  const L=$("learn");L.innerHTML=`<h2>${cur.t}</h2><p class="file">${cur.file}</p>${cur.learn}<pre></pre>`;L.querySelector("pre").textContent=cur.code;
+  const a=st[cur.id]||{};const k=score(cur);
+  $("quiz").innerHTML=`<div class="qhead"><h3>Questions</h3><span class="score">${k.r} / ${cur.qs.length} right</span></div>`+cur.qs.map((q,i)=>{
+    const done=a[i]!==undefined;
+    return `<div class="q"><p class="t">${i+1}. ${q.q}</p>${q.o.map((o,j)=>{let c="";if(done){if(j===q.a)c="right";else if(j===a[i])c="wrong"}return `<button class="opt ${c}" data-q="${i}" data-o="${j}" ${done?"disabled":""}>${o}</button>`}).join("")}${done?`<p class="fb">${a[i]===q.a?'<b class="ok">Right.</b>':'<b class="no">Not quite.</b>'} ${q.e}</p>`:""}</div>`}).join("")+
+    `<div class="row"><button class="btn ghost" id="reset">Reset this section</button>${S.indexOf(cur)<S.length-1?'<button class="btn" id="next">Next section</button>':''}</div>`;
+  $("say").innerHTML=`<h3>Say it out loud</h3><p>Answer without notes, then reveal the points you should have hit. These are prompts, not a script.</p>`+cur.say.map((c,i)=>`<div class="card" id="c${i}"><p>${c.p}</p><ul>${c.pts.map(p=>`<li>${p}</li>`).join("")}</ul><button class="btn ghost" data-c="${i}">Reveal points</button></div>`).join("");
+}
+function go(id){cur=S.find(s=>s.id===id)||S[0];if(location.hash!=="#"+cur.id)history.replaceState(null,"","#"+cur.id);render();window.scrollTo({top:0})}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.id)return go(t.dataset.id);
+  if(t.dataset.q!==undefined){const a=st[cur.id]||(st[cur.id]={});a[+t.dataset.q]=+t.dataset.o;save();const y=window.scrollY;render();window.scrollTo({top:y});return}
+  if(t.id==="reset"){delete st[cur.id];save();render();return}
+  if(t.id==="next"){go(S[S.indexOf(cur)+1].id);return}
+  if(t.dataset.c!==undefined){const c=$("c"+t.dataset.c);c.classList.toggle("open");t.textContent=c.classList.contains("open")?"Hide points":"Reveal points"}
+});
+addEventListener("hashchange",()=>{const s=S.find(s=>"#"+s.id===location.hash);if(s&&s!==cur){cur=s;render()}});
+render();
+}
+</script>
+</body>
+</html>
