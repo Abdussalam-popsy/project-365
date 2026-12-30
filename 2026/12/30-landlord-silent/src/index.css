@@ -89,7 +89,7 @@ textarea { display: block; margin-top: 4px; min-height: 92px; resize: vertical; 
 .sentence select {
   font-weight: 700; color: var(--tarp); background: var(--tint); border: 0; border-bottom: 2px solid var(--tarp); padding: 2px 6px; cursor: pointer;
 }
-.sentence select:disabled { opacity: 1; background: none; border-color: transparent; appearance: none; padding: 0; cursor: default; }
+.sentence select:disabled { opacity: 1; background: none; border-color: transparent; appearance: none; field-sizing: content; padding: 0; cursor: default; }
 
 /* Record */
 aside { position: relative; background: var(--tarp); color: #fff; }
