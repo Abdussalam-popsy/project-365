@@ -1,0 +1,140 @@
+import {
+  type Choice, type Draft, type Entry, COVER_REVISED, HISTORY, LIMIT, NOW, REPAIR, draftsFor, options, reasonsFor,
+} from "./story";
+
+export type Rule = { hours: number; cap: number };
+export type RuleStatus = "offered" | "on" | "off" | "declined";
+
+export type State = {
+  stage: "decide" | "check" | "done";
+  now: number;
+  approved: false | "before" | "after"; // when Victoria replied, relative to your decision
+  interrupted: boolean; // her reply arrived while you were checking messages
+  choice: Choice;
+  drafts: Draft[];
+  log: Entry[];
+  rule: Rule;
+  ruleStatus: RuleStatus;
+  price: "agreed" | "raised" | "accepted" | "held"; // Pat's price for the cover
+};
+
+export type Action =
+  | { type: "choose"; choice: Choice }
+  | { type: "check" }
+  | { type: "back" }
+  | { type: "edit"; index: number; body: string }
+  | { type: "send"; reason: string }
+  | { type: "landlordApproves" }
+  | { type: "priceRises" }
+  | { type: "answerPrice"; accept: boolean; reason: string }
+  | { type: "setRule"; rule: Partial<Rule> }
+  | { type: "ruleStatus"; status: RuleStatus }
+  | { type: "restart" };
+
+export const START: State = {
+  stage: "decide", now: NOW, approved: false, interrupted: false, choice: "cover", drafts: [],
+  log: HISTORY, rule: { hours: 4, cap: LIMIT }, ruleStatus: "offered", price: "agreed",
+};
+
+// Returns a copy of the state with the clock moved on and new entries on the record.
+function record(state: State, at: number, entries: Omit<Entry, "id" | "at">[]): State {
+  const now = Math.max(at, state.now + 1);
+  const added = entries.map((e, i) => ({ ...e, id: `new-${state.log.length + i}`, at: now }));
+  return { ...state, now, log: [...state.log, ...added] };
+}
+
+const names = (list: string[]) =>
+  list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
+
+export function reducer(state: State, action: Action): State {
+  switch (action.type) {
+    case "choose":
+      return state.stage === "decide" ? { ...state, choice: action.choice } : state;
+
+    case "check":
+      return { ...state, stage: "check", interrupted: false, drafts: draftsFor(state.choice, !!state.approved) };
+
+    case "back":
+      return { ...state, stage: "decide" };
+
+    case "edit":
+      return { ...state, drafts: state.drafts.map((d, i) => (i === action.index ? { ...d, body: action.body } : d)) };
+
+    case "send": {
+      if (state.stage !== "check") return state;
+      const option = options(!!state.approved).find((o) => o.id === state.choice)!;
+      const reason = action.reason.trim();
+      if (option.needsReason && !reason) return state;
+      const original = draftsFor(state.choice, !!state.approved);
+      const edited = state.drafts.filter((d, i) => d.body !== original[i].body).map((d) => d.to);
+      return record({ ...state, stage: "done" }, NOW + 2, [
+        {
+          who: "You", text: `Chose “${option.title}”.`,
+          detail: `${option.authority}${reason ? ` Your reason: ${reason}` : ""}`,
+        },
+        { who: "AI teammate", text: "Saved what you were shown.", detail: `${reasonsFor(!!state.approved).map((r) => r.text).join(". ")}.` },
+        {
+          who: "AI teammate", text: `Messaged ${names(state.drafts.map((d) => d.to))}.`,
+          detail: edited.length ? `You edited the message to ${names(edited)}` : "Sent as you approved them",
+        },
+      ]);
+    }
+
+    case "landlordApproves": {
+      if (state.approved) return state;
+      const reply = { who: "Victoria" as const, text: "“Sorry, just landed. Yes, go ahead with the repair.”", detail: `Approved £${REPAIR}` };
+      if (state.stage !== "done") {
+        // Nothing has been sent, so go back and choose again with the new facts.
+        return record(
+          { ...state, stage: "decide", approved: "before", interrupted: state.stage === "check", choice: "cover", drafts: [] },
+          state.now + 1, [reply],
+        );
+      }
+      return record({ ...state, approved: "after" }, 12 * 60 + 40, [
+        reply,
+        state.choice === "repair"
+          ? { who: "AI teammate", text: "Added her approval to your decision." }
+          : { who: "AI teammate", text: "Booked Pat for the repair and told Tomos.", detail: "Monday 4 January, £420" },
+      ]);
+    }
+
+    case "priceRises": {
+      if (!canRaisePrice(state)) return state;
+      return record({ ...state, price: "raised" }, 15 * 60 + 10, [
+        { who: "Pat", text: `“Two tiles have gone, not one. It'll be £${COVER_REVISED} to cover.”` },
+        { who: "AI teammate", text: "Asked Pat to hold, and stopped to ask you.", detail: `£${COVER_REVISED} is over the £${LIMIT} limit` },
+      ]);
+    }
+
+    case "answerPrice": {
+      if (state.price !== "raised" || (action.accept && !action.reason.trim())) return state;
+      return record({ ...state, price: action.accept ? "accepted" : "held" }, state.now + 2, action.accept
+        ? [
+            { who: "You", text: `Approved £${COVER_REVISED} for the cover.`, detail: `£${COVER_REVISED - LIMIT} over the limit. Your reason: ${action.reason.trim()}` },
+            { who: "AI teammate", text: "Told Pat to go ahead, and told Victoria.", detail: `Total could now reach £${COVER_REVISED + REPAIR}` },
+          ]
+        : [
+            { who: "You", text: "Kept Pat to £180." },
+            { who: "AI teammate", text: "Asked Pat to cover the worst part, and warned Tomos." },
+          ]);
+    }
+
+    case "setRule":
+      return { ...state, rule: { ...state.rule, ...action.rule } };
+
+    case "ruleStatus": {
+      const next = { ...state, ruleStatus: action.status };
+      if (action.status === "on") {
+        const what = state.choice === "chase" ? `ask you after ${state.rule.hours} hours` : `cover up to £${state.rule.cap} after ${state.rule.hours} hours`;
+        return record(next, state.now + 1, [{ who: "You", text: `Turned on a rule: ${what}.` }]);
+      }
+      if (action.status === "off") return record(next, state.now + 1, [{ who: "You", text: "Turned the rule off." }]);
+      return next;
+    }
+
+    case "restart":
+      return START;
+  }
+}
+
+export const canRaisePrice = (s: State) => s.stage === "done" && s.choice === "cover" && s.price === "agreed";

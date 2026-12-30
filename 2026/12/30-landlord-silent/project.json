@@ -1,0 +1,8 @@
+{
+  "name": "landlord-silent",
+  "tags": ["react", "product", "ai", "prototype"],
+  "template": "react-vite",
+  "language": "typescript",
+  "description": "One decision screen for an urgent repair when the landlord isn't answering: see the evidence, check the messages, then turn the decision into a rule",
+  "status": "local"
+}
