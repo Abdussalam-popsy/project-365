@@ -1,0 +1,8 @@
+{
+  "name": "emergency-playbook",
+  "tags": ["react", "product", "ai", "prototype"],
+  "template": "react-vite",
+  "language": "typescript",
+  "description": "A back office where a property manager writes emergency plans, tests them against 12 situations and improves them when they get stuck. A concept for Aloft",
+  "status": "live"
+}

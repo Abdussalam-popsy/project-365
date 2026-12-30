@@ -393,5 +393,21 @@
     "language": "typescript",
     "description": "A tenant reports a leak, the AI runs out of authority, and a property manager decides. A two-sided concept for Aloft, shown from the tenant's phone and the manager's screen",
     "status": "live"
+  },
+  {
+    "date": "2026-12-30",
+    "name": "emergency-playbook",
+    "path": "2026/12/30-emergency-playbook",
+    "url": "https://abdussalam-popsy.github.io/project-365/2026/12/30-emergency-playbook/",
+    "tags": [
+      "react",
+      "product",
+      "ai",
+      "prototype"
+    ],
+    "template": "react-vite",
+    "language": "typescript",
+    "description": "A back office where a property manager writes emergency plans, tests them against 12 situations and improves them when they get stuck. A concept for Aloft",
+    "status": "live"
   }
 ]
