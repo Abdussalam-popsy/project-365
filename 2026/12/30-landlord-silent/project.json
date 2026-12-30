@@ -3,6 +3,6 @@
   "tags": ["react", "product", "ai", "prototype"],
   "template": "react-vite",
   "language": "typescript",
-  "description": "One decision screen for an urgent repair when the landlord isn't answering: see the evidence, check the messages, then turn the decision into a rule",
+  "description": "A tenant reports a leak, the AI runs out of authority, and a property manager decides. A two-sided concept for Aloft, shown from the tenant's phone and the manager's screen",
   "status": "live"
 }

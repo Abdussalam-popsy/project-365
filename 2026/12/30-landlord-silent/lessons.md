@@ -2,13 +2,14 @@
 
 ## The idea in plain English
 
-One screen moves through three steps: **decide → check → done**. Nothing talks to a server. Clicking a button sends an *action* to one function, which returns the next *state*, and React redraws the screen from it.
+Two people share one story. The tenant's phone and the manager's screen are two *views* of the same state, so a message Leah edits is the message Tomos gets. The manager's view moves through three steps: **decide → check → done**. Nothing talks to a server. Clicking a button sends an *action* to one function, which returns the next *state*, and React redraws the screen from it.
 
 | File | Job |
 | --- | --- |
 | `src/story.ts` | The facts: prices, times, choices and messages |
 | `src/state.ts` | The rules: what each click is allowed to change |
-| `src/App.tsx` | The screen: turns state into HTML |
+| `src/App.tsx` | The story steps and the manager's view |
+| `src/TenantView.tsx` | The tenant's phone |
 | `src/CeilingPhoto.tsx` | The drawn stain |
 | `src/index.css` | The look |
 
@@ -67,6 +68,21 @@ A **reducer** takes the current state and an action, and returns the next state:
 </details>
 
 <details>
+<summary>@file: src/TenantView.tsx — explained</summary>
+
+[Open the file](./src/TenantView.tsx).
+
+**`CHAT` is a list of lists.** Each inner list is one step: what Tomos sends, then the replies. `CHAT[state.step]?.[0]` is the next thing he can send. At step 0 that is "Water is coming through my bedroom ceiling". After the last step nothing is left, `?.` gives `undefined`, and the Send button disappears.
+
+**`[...CHAT.slice(0, state.step).flat(), ...state.toTomos]`** builds the visible chat. `slice(0, 2)` takes steps 0 and 1, `flat()` joins them into one list, and `toTomos` adds anything sent after Leah decides.
+
+**Trace one value.** Leah edits Tomos's message. The `edit` action updates `drafts`, `send` copies that text into `toTomos`, and this file draws it as a bubble. The text lives in one place, so the two views can't disagree.
+
+**The day label** appears when one bubble's time is negative (yesterday) and the next isn't: `bubbles[i - 1].at < 0 !== b.at < 0`.
+
+</details>
+
+<details>
 <summary>@file: src/CeilingPhoto.tsx — explained</summary>
 
 [Open the file](./src/CeilingPhoto.tsx).
@@ -84,7 +100,9 @@ Both photos are the same SVG. Only `scale` changes: `0.62` or `1.25`, so the sec
 
 **The striped bar** is a `repeating-linear-gradient`: 2px of blue, then white until 7px, repeated at an angle. Solid means committed and striped means it might follow.
 
-**`@media (max-height: 780px)`** tightens spacing on shorter shared screens, so the main button stays in view.
+**The colours** at the top (`--deep`, `--teal`, `--mint`) follow aloft.so. Each is named once in `:root` and used by name, so a rebrand means changing a few lines.
+
+**`@media (max-height: 880px)`** tightens spacing on shorter shared screens, so the main button stays in view.
 
 </details>
 
@@ -110,4 +128,4 @@ npm run dev
 npm run build
 ```
 
-`build` checks the types first, then makes `dist/`. In the browser, try each of the three choices, press "Victoria approves" before and after sending, and confirm that going over the limit asks for a reason.
+`build` checks the types first, then makes `dist/`. In the browser, send Tomos's four messages first. Then try each of the three choices, press "Victoria approves" before and after sending, and confirm that going over the limit asks for a reason.

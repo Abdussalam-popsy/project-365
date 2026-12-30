@@ -1,11 +1,14 @@
 import {
-  type Choice, type Draft, type Entry, COVER_REVISED, HISTORY, LIMIT, NOW, REPAIR, draftsFor, options, reasonsFor,
+  type Bubble, type Choice, type Draft, type Entry, COVER_REVISED, HISTORY, LIMIT, NOW, REPAIR, TENANT_STEPS, draftsFor, options, reasonsFor,
 } from "./story";
 
 export type Rule = { hours: number; cap: number };
 export type RuleStatus = "offered" | "on" | "off" | "declined";
 
 export type State = {
+  view: "tenant" | "manager";
+  step: number; // how many of Tomos's messages have been sent
+  toTomos: Bubble[]; // what he receives once the manager has decided
   stage: "decide" | "check" | "done";
   now: number;
   approved: false | "before" | "after"; // when Victoria replied, relative to your decision
@@ -19,6 +22,8 @@ export type State = {
 };
 
 export type Action =
+  | { type: "view"; view: State["view"] }
+  | { type: "tenantSends" }
   | { type: "choose"; choice: Choice }
   | { type: "check" }
   | { type: "back" }
@@ -32,6 +37,7 @@ export type Action =
   | { type: "restart" };
 
 export const START: State = {
+  view: "tenant", step: 0, toTomos: [],
   stage: "decide", now: NOW, approved: false, interrupted: false, choice: "cover", drafts: [],
   log: HISTORY, rule: { hours: 4, cap: LIMIT }, ruleStatus: "offered", price: "agreed",
 };
@@ -48,6 +54,13 @@ const names = (list: string[]) =>
 
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
+    case "view":
+      // Opening the manager's view part-way through skips to the point where Aloft asks for help.
+      return { ...state, view: action.view, step: action.view === "manager" ? TENANT_STEPS : state.step };
+
+    case "tenantSends":
+      return { ...state, step: Math.min(state.step + 1, TENANT_STEPS) };
+
     case "choose":
       return state.stage === "decide" ? { ...state, choice: action.choice } : state;
 
@@ -67,14 +80,15 @@ export function reducer(state: State, action: Action): State {
       if (option.needsReason && !reason) return state;
       const original = draftsFor(state.choice, !!state.approved);
       const edited = state.drafts.filter((d, i) => d.body !== original[i].body).map((d) => d.to);
-      return record({ ...state, stage: "done" }, NOW + 2, [
+      const body = state.drafts.find((d) => d.to === "Tomos")!.body;
+      return record({ ...state, stage: "done", toTomos: [{ from: "Leah", at: Math.max(NOW + 2, state.now + 1), text: body }] }, NOW + 2, [
         {
           who: "You", text: `Chose “${option.title}”.`,
           detail: `${option.authority}${reason ? ` Your reason: ${reason}` : ""}`,
         },
-        { who: "AI teammate", text: "Saved what you were shown.", detail: `${reasonsFor(!!state.approved).map((r) => r.text).join(". ")}.` },
+        { who: "Aloft", text: "Saved what you were shown.", detail: `${reasonsFor(!!state.approved).map((r) => r.text).join(". ")}.` },
         {
-          who: "AI teammate", text: `Messaged ${names(state.drafts.map((d) => d.to))}.`,
+          who: "Aloft", text: `Messaged ${names(state.drafts.map((d) => d.to))}.`,
           detail: edited.length ? `You edited the message to ${names(edited)}` : "Sent as you approved them",
         },
       ]);
@@ -90,11 +104,12 @@ export function reducer(state: State, action: Action): State {
           state.now + 1, [reply],
         );
       }
-      return record({ ...state, approved: "after" }, 12 * 60 + 40, [
+      const booked: Bubble = { from: "Aloft", at: Math.max(12 * 60 + 40, state.now + 1), text: "Your landlord has approved the full repair. Pat will do it on Monday 4 January." };
+      return record({ ...state, approved: "after", toTomos: state.choice === "repair" ? state.toTomos : [...state.toTomos, booked] }, 12 * 60 + 40, [
         reply,
         state.choice === "repair"
-          ? { who: "AI teammate", text: "Added her approval to your decision." }
-          : { who: "AI teammate", text: "Booked Pat for the repair and told Tomos.", detail: "Monday 4 January, £420" },
+          ? { who: "Aloft", text: "Added her approval to your decision." }
+          : { who: "Aloft", text: "Booked Pat for the repair and told Tomos.", detail: "Monday 4 January, £420" },
       ]);
     }
 
@@ -102,20 +117,21 @@ export function reducer(state: State, action: Action): State {
       if (!canRaisePrice(state)) return state;
       return record({ ...state, price: "raised" }, 15 * 60 + 10, [
         { who: "Pat", text: `“Two tiles have gone, not one. It'll be £${COVER_REVISED} to cover.”` },
-        { who: "AI teammate", text: "Asked Pat to hold, and stopped to ask you.", detail: `£${COVER_REVISED} is over the £${LIMIT} limit` },
+        { who: "Aloft", text: "Asked Pat to hold, and stopped to ask you.", detail: `£${COVER_REVISED} is over the £${LIMIT} limit` },
       ]);
     }
 
     case "answerPrice": {
       if (state.price !== "raised" || (action.accept && !action.reason.trim())) return state;
-      return record({ ...state, price: action.accept ? "accepted" : "held" }, state.now + 2, action.accept
+      const partial: Bubble = { from: "Aloft", at: state.now + 2, text: "Pat can only cover the worst part of the roof today, so a little water may still get in. Please keep the area clear and tell me if it gets worse." };
+      return record({ ...state, price: action.accept ? "accepted" : "held", toTomos: action.accept ? state.toTomos : [...state.toTomos, partial] }, state.now + 2, action.accept
         ? [
             { who: "You", text: `Approved £${COVER_REVISED} for the cover.`, detail: `£${COVER_REVISED - LIMIT} over the limit. Your reason: ${action.reason.trim()}` },
-            { who: "AI teammate", text: "Told Pat to go ahead, and told Victoria.", detail: `Total could now reach £${COVER_REVISED + REPAIR}` },
+            { who: "Aloft", text: "Told Pat to go ahead, and told Victoria.", detail: `Total could now reach £${COVER_REVISED + REPAIR}` },
           ]
         : [
             { who: "You", text: "Kept Pat to £180." },
-            { who: "AI teammate", text: "Asked Pat to cover the worst part, and warned Tomos." },
+            { who: "Aloft", text: "Asked Pat to cover the worst part, and warned Tomos." },
           ]);
     }
 

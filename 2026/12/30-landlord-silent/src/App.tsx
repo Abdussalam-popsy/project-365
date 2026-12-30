@@ -1,5 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import CeilingPhoto from "./CeilingPhoto";
+import TenantView from "./TenantView";
+import logo from "./aloft-logo.svg";
 import { START, canRaisePrice, reducer, type Action, type State } from "./state";
 import {
   COVER, COVER_REVISED, DAY, LANDLORD_FIRST_ASKED, LIMIT, NOW, REPAIR, REPORTED, clock, options, reasonsFor, type Option,
@@ -19,7 +21,7 @@ export default function App() {
     if (first.current) { first.current = false; return; }
     heading.current?.focus();
     window.scrollTo({ top: 0 });
-  }, [state.stage, state.approved, state.price, run]);
+  }, [state.view, state.stage, state.approved, state.price, run]);
 
   const showSource = (id: string) => {
     setSource(id);
@@ -27,29 +29,55 @@ export default function App() {
   };
 
   return (
-    <div className="page">
+    <div className={`page ${state.view}`}>
+      <Story state={state} dispatch={dispatch} />
+      {state.view === "tenant" ? <TenantView key={run} state={state} dispatch={dispatch} heading={heading} /> : <>
       <main key={run}>
         <p className="where">
-          Top-floor flat, Uxbridge Road, W12 <span>{clock(state.now)}, Thursday 31 December</span>
+          Leah, the property manager <span>{clock(state.now)}, Thursday 31 December</span>
         </p>
         <Headline state={state} heading={heading} />
         <Money state={state} />
         {state.stage === "decide" && <Decide state={state} dispatch={dispatch} showSource={showSource} source={source} />}
         {state.stage === "check" && <Check state={state} dispatch={dispatch} />}
         {state.stage === "done" && state.price === "raised" && <PriceRise dispatch={dispatch} />}
+        {state.stage === "done" && state.price !== "raised" && (
+          <p className="actions see"><button onClick={() => dispatch({ type: "view", view: "tenant" })}>See what Tomos sees</button></p>
+        )}
         {state.stage === "done" && state.price !== "raised" && <RuleStep state={state} dispatch={dispatch} />}
       </main>
       <Record state={state} source={state.stage === "decide" ? source : null} />
+      </>}
       <footer>
-        <p>Scripted prototype. People, prices and messages are fictional, and nothing is really sent.</p>
+        <p>Concept by Abdussalam Popoola, not an official Aloft product. Scripted, with fictional people.</p>
         <div>
           <span>Demo controls</span>
-          <button disabled={!!state.approved} onClick={() => dispatch({ type: "landlordApproves" })}>Victoria approves</button>
-          <button disabled={!canRaisePrice(state)} onClick={() => dispatch({ type: "priceRises" })}>Pat raises his price</button>
+          <button disabled={!!state.approved || state.view === "tenant"} onClick={() => dispatch({ type: "landlordApproves" })}>Victoria approves</button>
+          <button disabled={!canRaisePrice(state) || state.view === "tenant"} onClick={() => dispatch({ type: "priceRises" })}>Pat raises his price</button>
           <button onClick={() => { dispatch({ type: "restart" }); setSource(null); setRun(run + 1); }}>Restart</button>
         </div>
       </footer>
     </div>
+  );
+}
+
+// Where we are in the story, and the way between the two views.
+function Story({ state, dispatch }: Props) {
+  const done = state.stage === "done";
+  const at = state.view === "manager" ? 1 : done ? 2 : 0;
+  const parts = [
+    { label: "Tomos reports a leak", view: "tenant" as const, open: !done },
+    { label: "Leah decides", view: "manager" as const, open: true },
+    { label: "Tomos hears back", view: "tenant" as const, open: done },
+  ];
+  return (
+    <nav aria-label="Story">
+      <img src={logo} alt="Aloft" width="106" height="36" />
+      <span className="concept">Concept</span>
+      {parts.map((p, i) => (
+        <button key={p.label} disabled={!p.open} aria-current={i === at ? "step" : undefined} onClick={() => dispatch({ type: "view", view: p.view })}>{p.label}</button>
+      ))}
+    </nav>
   );
 }
 
@@ -64,14 +92,14 @@ function headline(s: State): [string, string] {
     }
     return [
       "Water is coming in and the landlord isn't answering",
-      `Tomos reported it ${(NOW - REPORTED) / 60} hours ago. The £${REPAIR} repair is over Victoria's £${LIMIT} limit, so I can't approve it.`,
+      `Tomos reported it ${(NOW - REPORTED) / 60} hours ago. The £${REPAIR} repair is over Victoria's £${LIMIT} limit, so Aloft can't approve it.`,
     ];
   }
-  if (s.price === "raised") return [`Pat now wants £${COVER_REVISED}, not £${COVER}`, `He's on the roof and I've asked him to hold. £${COVER_REVISED} is over the £${LIMIT} limit, so this needs you again.`];
-  const repair = s.approved ? "The full repair is booked for Monday 4 January." : "Victoria still needs to approve the repair. I'll call her again at 14:00.";
+  if (s.price === "raised") return [`Pat now wants £${COVER_REVISED}, not £${COVER}`, `He's on the roof and Aloft has asked him to hold. £${COVER_REVISED} is over the £${LIMIT} limit, so this needs you again.`];
+  const repair = s.approved ? "The full repair is booked for Monday 4 January." : "Victoria still needs to approve the repair. Aloft will call her again at 14:00.";
   if (s.choice === "chase") return s.approved
     ? ["Victoria approved, and the repair is booked", "Pat repairs the roof on Monday 4 January. Rain can still get in until then."]
-    : ["I'll call Victoria again at 14:00", "The roof is still open, so I'll come back to you whether or not she answers."];
+    : ["Aloft will call Victoria again at 14:00", "The roof is still open, so you'll hear back whether or not she answers."];
   if (s.choice === "repair") return ["The full repair is booked for Monday", s.approved === "after" ? "Victoria has now approved it too." : "Tomos, Victoria and Pat have all been told."];
   if (s.price === "accepted") return [`Pat is covering the roof for £${COVER_REVISED}`, s.approved ? repair : "Victoria knows the new price. She still needs to approve the repair."];
   if (s.price === "held") return ["Pat is covering the worst part for £180", `Some water may still get in. ${s.approved ? repair : "Victoria still needs to approve the repair."}`];
@@ -127,13 +155,13 @@ function Decide({ state, dispatch, showSource, source }: Props & { showSource: (
             <label>
               <input type="radio" name="choice" checked={o.id === state.choice} onChange={() => dispatch({ type: "choose", choice: o.id })} />
               <span>
-                <strong>{o.title}{i === 0 && <em>I'd do this</em>}</strong>
+                <strong>{o.title}{i === 0 && <em>Aloft suggests this</em>}</strong>
                 <span>{o.outcome}</span>
                 <span className="downside">{o.downside}</span>
               </span>
             </label>
             {i === 0 && (
-              <ul aria-label="Why I'd do this">
+              <ul aria-label="Why Aloft suggests this">
                 {reasons.map((r) => (
                   <li key={r.source}>
                     <button type="button" aria-pressed={source === r.source} onClick={() => showSource(r.source)}>{r.text}</button>
@@ -205,7 +233,7 @@ function RuleStep({ state, dispatch }: Props) {
   if (choice === "repair") {
     return (
       <section className="rule">
-        <h2>I won't offer a rule for this one</h2>
+        <h2>Aloft won't offer a rule for this one</h2>
         <p>Booking a full repair without waiting for the landlord should stay a person's decision each time.</p>
       </section>
     );
@@ -213,7 +241,7 @@ function RuleStep({ state, dispatch }: Props) {
   if (ruleStatus === "declined") {
     return (
       <section className="rule">
-        <h2>I'll ask you every time</h2>
+        <h2>Aloft will ask you every time</h2>
         <p>No rule was saved.</p>
         <div className="actions"><button onClick={() => dispatch({ type: "ruleStatus", status: "offered" })}>Set a rule after all</button></div>
       </section>
@@ -226,14 +254,14 @@ function RuleStep({ state, dispatch }: Props) {
   const when = `${clock(actAt)} yesterday`;
   return (
     <section className="rule">
-      <h2>{locked ? "Your rule is on" : ruleStatus === "off" ? "Your rule is off" : "Should I handle this the same way next time?"}</h2>
+      <h2>{locked ? "Your rule is on" : ruleStatus === "off" ? "Your rule is off" : "Should Aloft handle this the same way next time?"}</h2>
       <p className="sentence">
         If water is coming in and the landlord hasn't replied for{" "}
-        <select aria-label="Hours to wait" disabled={locked} value={rule.hours} onChange={(e) => dispatch({ type: "setRule", rule: { hours: +e.target.value } })}>
+        <span className="keep"><select aria-label="Hours to wait" disabled={locked} value={rule.hours} onChange={(e) => dispatch({ type: "setRule", rule: { hours: +e.target.value } })}>
           {[2, 4, 8, 12].map((h) => <option key={h} value={h}>{h} hours</option>)}
-        </select>
-        {chase ? ", stop chasing and ask me." : <>
-          , book a temporary cover up to{" "}
+        </select>,</span>
+        {chase ? " stop chasing and ask me." : <>
+          {" "}book a temporary cover up to{" "}
           <select aria-label="Most it can spend" disabled={locked} value={rule.cap} onChange={(e) => dispatch({ type: "setRule", rule: { cap: +e.target.value } })}>
             {[150, 200, 250].map((c) => <option key={c} value={c}>£{c}</option>)}
           </select>{" "}
@@ -241,9 +269,9 @@ function RuleStep({ state, dispatch }: Props) {
       </p>
       <p className="effect">
         <strong>On this job:</strong>{" "}
-        {chase ? `I'd have come to you at ${when}, ${duration(NOW - actAt)} sooner.`
-          : tooDear ? `Pat's £${COVER} cover is over £${rule.cap}, so I'd still have asked you.`
-          : `I'd have booked the cover at ${when}, ${duration(NOW - actAt)} sooner.`}
+        {chase ? `Aloft would have come to you at ${when}, ${duration(NOW - actAt)} sooner.`
+          : tooDear ? `Pat's £${COVER} cover is over £${rule.cap}, so Aloft would still have asked you.`
+          : `Aloft would have booked the cover at ${when}, ${duration(NOW - actAt)} sooner.`}
       </p>
       {!chase && <p>Works once per job, never goes above the landlord's own limit, and always tells them the full likely cost.</p>}
       <div className="actions">

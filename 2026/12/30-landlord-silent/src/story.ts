@@ -12,7 +12,7 @@ export const COVER = 180;
 export const COVER_REVISED = 310;
 
 export type Choice = "cover" | "repair" | "chase";
-export type Who = "Tomos" | "AI teammate" | "Pat" | "Victoria" | "You";
+export type Who = "Tomos" | "Aloft" | "Pat" | "Victoria" | "You";
 export type Person = "Tomos" | "Victoria" | "Pat";
 
 export type Entry = {
@@ -32,14 +32,52 @@ export function clock(at: number) {
 }
 
 export const HISTORY: Entry[] = [
-  { id: "report", at: REPORTED, who: "Tomos", text: "“Stain on the bedroom ceiling and it's dripping at the edge.”", photo: "small" },
+  { id: "report", at: REPORTED, who: "Tomos", text: "“Water is coming through my bedroom ceiling.”", photo: "small" },
   { id: "quote", at: 10 * 60 + 30 - DAY, who: "Pat", text: "“Looks like a slipped tile. £420 to repair, or £180 to cover it for now.”" },
-  { id: "whatsapp", at: LANDLORD_FIRST_ASKED, who: "AI teammate", text: "Messaged Victoria on WhatsApp for approval.", detail: "Delivered, not read" },
-  { id: "call", at: 9 * 60 + 10, who: "AI teammate", text: "Called Victoria and left a voicemail.", detail: "No answer" },
+  { id: "whatsapp", at: LANDLORD_FIRST_ASKED, who: "Aloft", text: "Messaged Victoria on WhatsApp for approval.", detail: "Delivered, not read" },
+  { id: "call", at: 9 * 60 + 10, who: "Aloft", text: "Called Victoria and left a voicemail.", detail: "No answer" },
   { id: "photo", at: 11 * 60 + 40, who: "Tomos", text: "“It's about twice the size now.”", photo: "large" },
-  { id: "forecast", at: 11 * 60 + 45, who: "AI teammate", text: "Checked the forecast for W12.", detail: "Heavy rain from 17:00" },
-  { id: "stopped", at: NOW, who: "AI teammate", text: "Stopped and asked you.", detail: "£420 is over Victoria's £250 limit" },
+  { id: "forecast", at: 11 * 60 + 45, who: "Aloft", text: "Checked the forecast for W12.", detail: "Heavy rain from 17:00" },
+  { id: "stopped", at: NOW, who: "Aloft", text: "Stopped and asked you.", detail: "£420 is over Victoria's £250 limit" },
 ];
+
+// ── The tenant's side ──
+export type Bubble = { from: "Tomos" | "Aloft" | "Leah"; at: number; text?: string; photo?: "small" | "large" };
+
+const yesterday = (h: number, m: number) => h * 60 + m - DAY;
+
+// Each step starts with what Tomos sends, then what he gets back.
+export const CHAT: Bubble[][] = [
+  [
+    { from: "Tomos", at: REPORTED, text: "Water is coming through my bedroom ceiling" },
+    { from: "Aloft", at: REPORTED, text: "Sorry to hear that, Tomos. I'm Aloft, the AI assistant for Harlow Lettings. Is the water near any lights or sockets?" },
+  ],
+  [
+    { from: "Tomos", at: yesterday(7, 1), text: "No, it's over by the window" },
+    { from: "Aloft", at: yesterday(7, 1), text: "Good. If that changes, keep away from them and call us straight away. Can you send me a photo of the ceiling?" },
+  ],
+  [
+    { from: "Tomos", at: yesterday(7, 3), photo: "small" },
+    { from: "Aloft", at: yesterday(7, 3), text: "Thanks. You're on the top floor, so it could be the roof. I'm asking a roofer now." },
+    { from: "Aloft", at: yesterday(10, 36), text: "Pat, the roofer, thinks a tile has slipped. The repair needs your landlord's approval, so I've asked for it." },
+  ],
+  [
+    { from: "Tomos", at: 11 * 60 + 40, text: "It's about twice the size now", photo: "large" },
+    { from: "Aloft", at: NOW, text: "I'm sorry, that's getting worse. I'm still waiting for approval, so I've asked Leah, your property manager, to decide now." },
+  ],
+];
+export const TENANT_STEPS = CHAT.length;
+
+export const NARRATION: { steps: [string, string][]; decided: [string, string] } = {
+  steps: [
+    ["Tomos has a leak, so he messages his letting agent", "Harlow Lettings uses Aloft, an AI teammate that answers repairs day and night. Press Send to see what happens."],
+    ["Aloft answers straight away and checks he's safe", "Water near electrics can't wait, so that question comes before anything else."],
+    ["Then it asks for a photo", "The roofer needs one to judge the problem and give a price."],
+    ["The roofer has a price, but Aloft can't approve it", "The repair costs £420. Aloft can only spend up to the landlord's £250 limit, so it asks the landlord and waits."],
+    ["A day later the leak is worse and the landlord is silent", "Aloft has done all it's allowed to do. Now a person has to decide."],
+  ],
+  decided: ["Tomos hears back as soon as Leah decides", "He gets the message she checked, in the same chat."],
+};
 
 export type Reason = { text: string; source: string };
 
@@ -100,7 +138,7 @@ export function options(approved: boolean): Option[] {
     },
     {
       id: "chase", title: "Keep chasing Victoria",
-      outcome: "I call her again at 14:00 and come back to you.",
+      outcome: "Aloft calls her again at 14:00 and comes back to you.",
       downside: "Nothing is spent, but the leak carries on into tonight's rain.",
       spent: 0, pending: REPAIR,
       authority: "No spending to authorise.", needsReason: false,
@@ -111,7 +149,7 @@ export function options(approved: boolean): Option[] {
 const SAFETY = "If water gets near a light or a socket, keep away from it and call us straight away.";
 
 export function draftsFor(choice: Choice, approved: boolean): Draft[] {
-  const tomos = (body: string): Draft => ({ to: "Tomos", role: "Tenant, by email", body });
+  const tomos = (body: string): Draft => ({ to: "Tomos", role: "Tenant, by WhatsApp", body });
   const victoria = (body: string): Draft => ({ to: "Victoria", role: "Landlord, by WhatsApp", body });
   const pat = (body: string): Draft => ({ to: "Pat", role: "Roofer, by WhatsApp", body });
 
