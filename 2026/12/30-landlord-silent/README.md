@@ -19,8 +19,8 @@ The strip at the bottom has the presenter controls:
 
 These work in the manager's view:
 
-- **Victoria approves** works at any point. Before sending, it changes the choices. After sending, it books the repair.
-- **Pat raises his price** works once the temporary cover is booked.
+- **Landlord approves** works at any point. Before sending, it changes the choices. After sending, it books the repair.
+- **Roofer raises the price** works once the temporary cover is booked.
 - **Restart** goes back to the beginning.
 
 ## What I learned

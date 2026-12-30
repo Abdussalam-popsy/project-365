@@ -41,7 +41,7 @@ A **reducer** takes the current state and an action, and returns the next state:
 
 **`record()`** adds entries and moves the clock. `Math.max(at, state.now + 1)` stops time running backwards if the demo buttons are pressed in an unusual order.
 
-**Trace one value.** Press "Pat raises his price":
+**Trace one value.** Press "Roofer raises the price":
 
 1. `App.tsx` dispatches `{ type: "priceRises" }`.
 2. The reducer sets `price: "raised"` and adds two entries at 15:10.
@@ -111,7 +111,7 @@ Both photos are the same SVG. Only `scale` changes: `0.62` or `1.25`, so the sec
 
 In `src/story.ts`, change `LIMIT` from `250` to `150`. **Predict:** where does the red line move, and what does the rule step say?
 
-**Answer:** the line moves from 33% to 20% (`150 / 750`), so the £180 cover is now over the limit. The rule starts with a £150 cap and says it would still have asked you. But the sentence "Within Victoria's £250 limit" doesn't change, because it is written as text. That is a real weakness: a fact typed twice can disagree with itself.
+**Answer:** the line moves from 33% to 20% (`150 / 750`), so the £180 cover is now over the limit. The rule starts with a £150 cap and says it would still have asked you. But the sentence "Within the landlord's £250 limit" doesn't change, because it is written as text. That is a real weakness: a fact typed twice can disagree with itself.
 
 Change it back to `250`.
 
@@ -128,4 +128,4 @@ npm run dev
 npm run build
 ```
 
-`build` checks the types first, then makes `dist/`. In the browser, send Tomos's four messages first. Then try each of the three choices, press "Victoria approves" before and after sending, and confirm that going over the limit asks for a reason.
+`build` checks the types first, then makes `dist/`. In the browser, send Tomos's four messages first. Then try each of the three choices, press "Landlord approves" before and after sending, and confirm that going over the limit asks for a reason.

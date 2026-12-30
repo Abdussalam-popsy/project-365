@@ -178,7 +178,7 @@ footer button:disabled { color: #69766f; background: none; border-color: var(--l
 }
 @media (min-width: 961px) and (max-height: 760px) {
   nav button { min-height: 46px; }
-  main { padding-block: 10px 8px; }
+  main { padding-block: 8px 5px; }
   header { margin-top: 4px; }
   header p { margin-top: 3px; }
   .money { margin-top: 6px; }

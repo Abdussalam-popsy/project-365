@@ -34,7 +34,7 @@ export default function App() {
       {state.view === "tenant" ? <TenantView key={run} state={state} dispatch={dispatch} heading={heading} /> : <>
       <main key={run}>
         <p className="where">
-          Leah, the property manager <span>{clock(state.now)}, Thursday 31 December</span>
+          You are Leah, the property manager <span>{clock(state.now)}, Thursday 31 December</span>
         </p>
         <Headline state={state} heading={heading} />
         <Money state={state} />
@@ -52,8 +52,8 @@ export default function App() {
         <p>Concept by Abdussalam Popoola, not an official Aloft product. Scripted, with fictional people.</p>
         <div>
           <span>Demo controls</span>
-          <button disabled={!!state.approved || state.view === "tenant"} onClick={() => dispatch({ type: "landlordApproves" })}>Victoria approves</button>
-          <button disabled={!canRaisePrice(state) || state.view === "tenant"} onClick={() => dispatch({ type: "priceRises" })}>Pat raises his price</button>
+          <button disabled={!!state.approved || state.view === "tenant"} onClick={() => dispatch({ type: "landlordApproves" })}>Landlord approves</button>
+          <button disabled={!canRaisePrice(state) || state.view === "tenant"} onClick={() => dispatch({ type: "priceRises" })}>Roofer raises the price</button>
           <button onClick={() => { dispatch({ type: "restart" }); setSource(null); setRun(run + 1); }}>Restart</button>
         </div>
       </footer>
@@ -86,24 +86,24 @@ function headline(s: State): [string, string] {
   if (s.stage === "decide") {
     if (s.approved) {
       return [
-        "Victoria has approved the repair",
-        `${s.interrupted ? "Her reply came in before anything was sent. " : ""}Pat can't do it until Monday, so tonight's rain still needs a decision.`,
+        "The landlord has approved the repair",
+        `${s.interrupted ? "The reply came in before anything was sent. " : ""}The roofer can't do it until Monday, so tonight's rain still needs a decision.`,
       ];
     }
     return [
       "Water is coming in and the landlord isn't answering",
-      `Tomos reported it ${(NOW - REPORTED) / 60} hours ago. The £${REPAIR} repair is over Victoria's £${LIMIT} limit, so Aloft can't approve it.`,
+      `Tomos reported it ${(NOW - REPORTED) / 60} hours ago. The £${REPAIR} repair is over the landlord's £${LIMIT} limit, so Aloft can't approve it.`,
     ];
   }
-  if (s.price === "raised") return [`Pat now wants £${COVER_REVISED}, not £${COVER}`, `He's on the roof and Aloft has asked him to hold. £${COVER_REVISED} is over the £${LIMIT} limit, so this needs you again.`];
-  const repair = s.approved ? "The full repair is booked for Monday 4 January." : "Victoria still needs to approve the repair. Aloft will call her again at 14:00.";
+  if (s.price === "raised") return [`The roofer now wants £${COVER_REVISED}, not £${COVER}`, `They're on the roof and Aloft has asked them to hold. £${COVER_REVISED} is over the £${LIMIT} limit, so this needs you again.`];
+  const repair = s.approved ? "The full repair is booked for Monday 4 January." : "The landlord still needs to approve the repair. Aloft will call again at 14:00.";
   if (s.choice === "chase") return s.approved
-    ? ["Victoria approved, and the repair is booked", "Pat repairs the roof on Monday 4 January. Rain can still get in until then."]
-    : ["Aloft will call Victoria again at 14:00", "The roof is still open, so you'll hear back whether or not she answers."];
-  if (s.choice === "repair") return ["The full repair is booked for Monday", s.approved === "after" ? "Victoria has now approved it too." : "Tomos, Victoria and Pat have all been told."];
-  if (s.price === "accepted") return [`Pat is covering the roof for £${COVER_REVISED}`, s.approved ? repair : "Victoria knows the new price. She still needs to approve the repair."];
-  if (s.price === "held") return ["Pat is covering the worst part for £180", `Some water may still get in. ${s.approved ? repair : "Victoria still needs to approve the repair."}`];
-  return ["Pat is covering the roof at 15:00", repair];
+    ? ["The landlord approved, and the repair is booked", "The repair happens on Monday 4 January. Rain can still get in until then."]
+    : ["Aloft will call the landlord again at 14:00", "The roof is still open, so you'll hear back whether or not they answer."];
+  if (s.choice === "repair") return ["The full repair is booked for Monday", s.approved === "after" ? "The landlord has now approved it too." : "Tomos, the landlord and the roofer have all been told."];
+  if (s.price === "accepted") return [`The roof is being covered for £${COVER_REVISED}`, s.approved ? repair : "The landlord knows the new price. They still need to approve the repair."];
+  if (s.price === "held") return ["The roofer is covering the worst part for £180", `Some water may still get in. ${s.approved ? repair : "The landlord still needs to approve the repair."}`];
+  return ["The roof gets covered at 15:00", repair];
 }
 
 function Headline({ state, heading }: { state: State; heading: React.RefObject<HTMLHeadingElement | null> }) {
@@ -137,7 +137,7 @@ function Money({ state }: { state: State }) {
       <div className="bar" aria-hidden="true">
         <i className="spent" style={{ width: pct(spent) }} />
         <i className="pending" style={{ left: pct(spent), width: pct(pending) }} />
-        <b style={{ left: pct(LIMIT) }}><span>Victoria's £{LIMIT} limit</span></b>
+        <b style={{ left: pct(LIMIT) }}><span>The landlord's £{LIMIT} limit</span></b>
       </div>
     </section>
   );
@@ -178,7 +178,7 @@ function Decide({ state, dispatch, showSource, source }: Props & { showSource: (
 }
 
 const SEND_LABEL = (o: Option, count: number) =>
-  o.id === "chase" ? `Send ${count} messages` : `Send ${count} messages and book Pat`;
+  o.id === "chase" ? `Send ${count} messages` : `Send ${count} messages and book the roofer`;
 
 function Check({ state, dispatch }: Props) {
   const [reason, setReason] = useState("");
@@ -198,7 +198,7 @@ function Check({ state, dispatch }: Props) {
       <p className="authority"><strong>On whose authority:</strong> {option.authority}</p>
       {option.needsReason && (
         <div className="reason">
-          <label htmlFor="reason">Why are you going over Victoria's limit? This goes on the record.</label>
+          <label htmlFor="reason">Why are you going over the landlord's limit? This goes on the record.</label>
           <input id="reason" value={reason} onChange={(e) => setReason(e.target.value)} autoComplete="off" />
         </div>
       )}
@@ -221,9 +221,9 @@ function PriceRise({ dispatch }: { dispatch: Props["dispatch"] }) {
       </div>
       <div className="actions">
         <button className="primary" disabled={!reason.trim()}>Approve £{COVER_REVISED}</button>
-        <button type="button" onClick={() => dispatch({ type: "answerPrice", accept: false, reason: "" })}>Keep him to £{COVER}</button>
+        <button type="button" onClick={() => dispatch({ type: "answerPrice", accept: false, reason: "" })}>Keep it to £{COVER}</button>
       </div>
-      <p>Keeping to £{COVER} means Pat covers only the worst part, so some water may still get in.</p>
+      <p>Keeping to £{COVER} means the roofer covers only the worst part, so some water may still get in.</p>
     </form>
   );
 }
@@ -270,7 +270,7 @@ function RuleStep({ state, dispatch }: Props) {
       <p className="effect">
         <strong>On this job:</strong>{" "}
         {chase ? `Aloft would have come to you at ${when}, ${duration(NOW - actAt)} sooner.`
-          : tooDear ? `Pat's £${COVER} cover is over £${rule.cap}, so Aloft would still have asked you.`
+          : tooDear ? `The roofer's £${COVER} cover is over £${rule.cap}, so Aloft would still have asked you.`
           : `Aloft would have booked the cover at ${when}, ${duration(NOW - actAt)} sooner.`}
       </p>
       {!chase && <p>Works once per job, never goes above the landlord's own limit, and always tells them the full likely cost.</p>}

@@ -11,14 +11,14 @@ export type State = {
   toTomos: Bubble[]; // what he receives once the manager has decided
   stage: "decide" | "check" | "done";
   now: number;
-  approved: false | "before" | "after"; // when Victoria replied, relative to your decision
+  approved: false | "before" | "after"; // when the landlord replied, relative to your decision
   interrupted: boolean; // her reply arrived while you were checking messages
   choice: Choice;
   drafts: Draft[];
   log: Entry[];
   rule: Rule;
   ruleStatus: RuleStatus;
-  price: "agreed" | "raised" | "accepted" | "held"; // Pat's price for the cover
+  price: "agreed" | "raised" | "accepted" | "held"; // the roofer's price for the cover
 };
 
 export type Action =
@@ -48,6 +48,8 @@ function record(state: State, at: number, entries: Omit<Entry, "id" | "at">[]): 
   const added = entries.map((e, i) => ({ ...e, id: `new-${state.log.length + i}`, at: now }));
   return { ...state, now, log: [...state.log, ...added] };
 }
+
+const called = (to: Draft["to"]) => (to === "Tomos" ? to : `the ${to.toLowerCase()}`);
 
 const names = (list: string[]) =>
   list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
@@ -79,7 +81,7 @@ export function reducer(state: State, action: Action): State {
       const reason = action.reason.trim();
       if (option.needsReason && !reason) return state;
       const original = draftsFor(state.choice, !!state.approved);
-      const edited = state.drafts.filter((d, i) => d.body !== original[i].body).map((d) => d.to);
+      const edited = state.drafts.filter((d, i) => d.body !== original[i].body).map((d) => called(d.to));
       const body = state.drafts.find((d) => d.to === "Tomos")!.body;
       return record({ ...state, stage: "done", toTomos: [{ from: "Leah", at: Math.max(NOW + 2, state.now + 1), text: body }] }, NOW + 2, [
         {
@@ -88,7 +90,7 @@ export function reducer(state: State, action: Action): State {
         },
         { who: "Aloft", text: "Saved what you were shown.", detail: `${reasonsFor(!!state.approved).map((r) => r.text).join(". ")}.` },
         {
-          who: "Aloft", text: `Messaged ${names(state.drafts.map((d) => d.to))}.`,
+          who: "Aloft", text: `Messaged ${names(state.drafts.map((d) => called(d.to)))}.`,
           detail: edited.length ? `You edited the message to ${names(edited)}` : "Sent as you approved them",
         },
       ]);
@@ -96,7 +98,7 @@ export function reducer(state: State, action: Action): State {
 
     case "landlordApproves": {
       if (state.approved) return state;
-      const reply = { who: "Victoria" as const, text: "“Sorry, just landed. Yes, go ahead with the repair.”", detail: `Approved £${REPAIR}` };
+      const reply = { who: "Landlord" as const, text: "“Sorry, just landed. Yes, go ahead with the repair.”", detail: `Approved £${REPAIR}` };
       if (state.stage !== "done") {
         // Nothing has been sent, so go back and choose again with the new facts.
         return record(
@@ -104,34 +106,34 @@ export function reducer(state: State, action: Action): State {
           state.now + 1, [reply],
         );
       }
-      const booked: Bubble = { from: "Aloft", at: Math.max(12 * 60 + 40, state.now + 1), text: "Your landlord has approved the full repair. Pat will do it on Monday 4 January." };
+      const booked: Bubble = { from: "Aloft", at: Math.max(12 * 60 + 40, state.now + 1), text: "Your landlord has approved the full repair. The roofer will do it on Monday 4 January." };
       return record({ ...state, approved: "after", toTomos: state.choice === "repair" ? state.toTomos : [...state.toTomos, booked] }, 12 * 60 + 40, [
         reply,
         state.choice === "repair"
-          ? { who: "Aloft", text: "Added her approval to your decision." }
-          : { who: "Aloft", text: "Booked Pat for the repair and told Tomos.", detail: "Monday 4 January, £420" },
+          ? { who: "Aloft", text: "Added the landlord's approval to your decision." }
+          : { who: "Aloft", text: "Booked the roofer for the repair and told Tomos.", detail: "Monday 4 January, £420" },
       ]);
     }
 
     case "priceRises": {
       if (!canRaisePrice(state)) return state;
       return record({ ...state, price: "raised" }, 15 * 60 + 10, [
-        { who: "Pat", text: `“Two tiles have gone, not one. It'll be £${COVER_REVISED} to cover.”` },
-        { who: "Aloft", text: "Asked Pat to hold, and stopped to ask you.", detail: `£${COVER_REVISED} is over the £${LIMIT} limit` },
+        { who: "Roofer", text: `“Two tiles have gone, not one. It'll be £${COVER_REVISED} to cover.”` },
+        { who: "Aloft", text: "Asked the roofer to hold, and stopped to ask you.", detail: `£${COVER_REVISED} is over the £${LIMIT} limit` },
       ]);
     }
 
     case "answerPrice": {
       if (state.price !== "raised" || (action.accept && !action.reason.trim())) return state;
-      const partial: Bubble = { from: "Aloft", at: state.now + 2, text: "Pat can only cover the worst part of the roof today, so a little water may still get in. Please keep the area clear and tell me if it gets worse." };
+      const partial: Bubble = { from: "Aloft", at: state.now + 2, text: "The roofer can only cover the worst part of the roof today, so a little water may still get in. Please keep the area clear and tell me if it gets worse." };
       return record({ ...state, price: action.accept ? "accepted" : "held", toTomos: action.accept ? state.toTomos : [...state.toTomos, partial] }, state.now + 2, action.accept
         ? [
             { who: "You", text: `Approved £${COVER_REVISED} for the cover.`, detail: `£${COVER_REVISED - LIMIT} over the limit. Your reason: ${action.reason.trim()}` },
-            { who: "Aloft", text: "Told Pat to go ahead, and told Victoria.", detail: `Total could now reach £${COVER_REVISED + REPAIR}` },
+            { who: "Aloft", text: "Told the roofer to go ahead, and told the landlord.", detail: `Total could now reach £${COVER_REVISED + REPAIR}` },
           ]
         : [
-            { who: "You", text: "Kept Pat to £180." },
-            { who: "Aloft", text: "Asked Pat to cover the worst part, and warned Tomos." },
+            { who: "You", text: "Kept the roofer to £180." },
+            { who: "Aloft", text: "Asked the roofer to cover the worst part, and warned Tomos." },
           ]);
     }
 
