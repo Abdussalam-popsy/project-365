@@ -377,5 +377,21 @@
     "language": "javascript",
     "description": "CO6071 Future Me code drill: one idea per card with real Swift code and its JS equivalent, instant-feedback questions and say-it-out-loud prompts for the Video 2 walkthrough (PortraitCropper, postmark API flow, camera refactor, arrivalLabel), plus Swift vs Kotlin basics",
     "status": "live"
+  },
+  {
+    "date": "2026-12-30",
+    "name": "landlord-silent",
+    "path": "2026/12/30-landlord-silent",
+    "url": "https://abdussalam-popsy.github.io/project-365/2026/12/30-landlord-silent/",
+    "tags": [
+      "react",
+      "product",
+      "ai",
+      "prototype"
+    ],
+    "template": "react-vite",
+    "language": "typescript",
+    "description": "One decision screen for an urgent repair when the landlord isn't answering: see the evidence, check the messages, then turn the decision into a rule",
+    "status": "live"
   }
 ]

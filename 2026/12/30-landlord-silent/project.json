@@ -4,5 +4,5 @@
   "template": "react-vite",
   "language": "typescript",
   "description": "One decision screen for an urgent repair when the landlord isn't answering: see the evidence, check the messages, then turn the decision into a rule",
-  "status": "local"
+  "status": "live"
 }
