@@ -59,7 +59,7 @@ export const CHAT: Bubble[][] = [
   [
     { from: "Tomos", at: yesterday(7, 3), photo: "small" },
     { from: "Aloft", at: yesterday(7, 3), text: "Thanks. You're on the top floor, so it could be the roof. I'm asking a roofer now." },
-    { from: "Aloft", at: yesterday(10, 36), text: "Pat, the roofer, thinks a tile has slipped. The repair needs your landlord's approval, so I've asked for it." },
+    { from: "Aloft", at: yesterday(10, 36), text: "I've heard back from the roofer, who's called Pat. He thinks a tile has slipped. The repair needs your landlord's approval, so I've asked for it." },
   ],
   [
     { from: "Tomos", at: 11 * 60 + 40, text: "It's about twice the size now", photo: "large" },

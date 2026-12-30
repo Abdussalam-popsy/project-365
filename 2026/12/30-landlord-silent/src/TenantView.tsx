@@ -35,7 +35,7 @@ export default function TenantView({ state, dispatch, heading }: {
               <li key={i} className={b.from === "Tomos" ? "mine" : ""}>
                 {(i === 0 || bubbles[i - 1].at < 0 !== b.at < 0) && <h3>{b.at < 0 ? "Yesterday" : "Today"}</h3>}
                 <div>
-                  {b.from === "Leah" && <strong>Leah, property manager</strong>}
+                  {b.from !== "Tomos" && <strong>{b.from === "Leah" ? "Leah, property manager" : "Aloft"}</strong>}
                   {b.photo && <CeilingPhoto size={b.photo} />}
                   {b.text && <p>{b.text}</p>}
                   <time>{clock(b.at)}</time>
